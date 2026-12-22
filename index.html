@@ -3,296 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EVEngine — 把引擎交给 AI，把游戏留给自己</title>
-  <meta name="description" content="EVEngine：一个轻量、可脚本化、跨平台的游戏引擎。EveScript 脚本驱动、Vulkan 渲染，支持 Windows / Linux / macOS / Android / iOS / WebGPU。下载 SDK 即用，AI 编程助手（Codex / Cursor / Claude Code）可一键接入：skill + MCP。">
-  <meta property="og:title" content="EVEngine — 把引擎交给 AI，把游戏留给自己">
-  <meta property="og:description" content="轻量 EveScript 脚本游戏引擎 · Vulkan 渲染 · 跨平台 · AI 一键接入">
+  <title>EVEngine — 跨平台游戏引擎</title>
+  <meta name="description" content="用 EveScript 开发跨平台游戏，支持 2D、3D 和 HD‑2D。">
+  <meta property="og:title" content="EVEngine — 跨平台游戏引擎">
+  <meta property="og:description" content="用 EveScript 开发跨平台游戏，支持 2D、3D 和 HD‑2D。">
   <link rel="alternate" hreflang="zh-CN" href="https://evengine.github.io/">
   <link rel="alternate" hreflang="en" href="https://evengine.github.io/en/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9v14L16 30 4 23V9z' fill='%230B1020' stroke='%23FFC857' stroke-width='2'/%3E%3Cpath d='M16 9 22 12.5v7L16 23l-6-3.5v-7z' fill='%2359D8FF'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0B1020;
-      --panel: #111A2E;
-      --panel-2: #0E1626;
-      --line: #22314F;
-      --signal: #FFC857;
-      --accent: #59D8FF;
-      --paper: #E7ECF6;
-      --muted: #8FA0BE;
-      --ok: #6FDD8B;
-      --display: "Chakra Petch", system-ui, sans-serif;
-      --body: "Inter", system-ui, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, monospace;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--paper);
-      font: 400 16px/1.65 var(--body);
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-    .backdrop {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        linear-gradient(var(--line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--line) 1px, transparent 1px);
-      background-size: 44px 44px;
-      -webkit-mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,.55), transparent 75%);
-      mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,.55), transparent 75%);
-    }
-    nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); background: rgba(11,16,32,.78); border-bottom: 1px solid var(--line); }
-    .nav { display: flex; align-items: center; gap: 22px; min-height: 58px; padding-top: 10px; padding-bottom: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; font: 600 16px var(--display); color: var(--paper); }
-    .brand svg { width: 22px; height: 22px; }
-    .nav-links { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; display: flex; gap: 18px; font-size: 14px; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--paper); text-decoration: none; }
-    .hero { padding: 96px 0 64px; }
-    .eyebrow {
-      font: 500 13px var(--mono); letter-spacing: .18em; color: var(--signal);
-      text-transform: uppercase; display: flex; align-items: center; gap: 10px;
-    }
-    .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--signal); }
-    h1 {
-      font: 700 clamp(34px, 6vw, 64px)/1.08 var(--display);
-      margin: 20px 0 14px; letter-spacing: .01em;
-    }
-    h1 .zh { display: block; }
-    h1 .en {
-      display: block; margin-top: 14px;
-      font: 500 clamp(15px, 2.2vw, 20px)/1.5 var(--body);
-      color: var(--muted); letter-spacing: .01em;
-    }
-    .hero-actions { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 11px 20px; border-radius: 6px;
-      font: 600 15px var(--body); border: 1px solid var(--line);
-      background: var(--panel); color: var(--paper);
-      transition: border-color .15s, transform .15s;
-    }
-    .btn:hover { text-decoration: none; border-color: var(--signal); transform: translateY(-1px); }
-    .btn.signal { background: var(--signal); color: #1A1406; border-color: var(--signal); }
-    .btn.signal:hover { background: #FFD87A; }
-    .console {
-      margin-top: 44px; border: 1px solid var(--line); border-radius: 8px;
-      background: var(--panel-2); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35);
-    }
-    .console-bar {
-      display: flex; align-items: center; gap: 8px; padding: 9px 14px;
-      border-bottom: 1px solid var(--line); background: var(--panel);
-      font: 500 12px var(--mono); color: var(--muted);
-    }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
-    .dot.r { background: #FF6B6B; } .dot.y { background: var(--signal); } .dot.g { background: var(--ok); }
-    .console-title { margin-left: 6px; letter-spacing: .06em; }
-    .console-body { padding: 18px 20px 20px; font: 400 13.5px/1.8 var(--mono); }
-    .c-line { display: block; white-space: pre-wrap; opacity: 0; animation: rise .4s ease forwards; }
-    .c-line:nth-child(1) { animation-delay: .15s; }
-    .c-line:nth-child(2) { animation-delay: .45s; }
-    .c-line:nth-child(3) { animation-delay: .75s; }
-    .c-line:nth-child(4) { animation-delay: 1.05s; }
-    .c-line:nth-child(5) { animation-delay: 1.35s; }
-    .c-prompt { color: var(--accent); }
-    .c-ok { color: var(--ok); }
-    .c-dim { color: var(--muted); }
-    .c-frame { color: var(--signal); }
-    .cursor { display: inline-block; width: 8px; height: 15px; background: var(--signal); vertical-align: -2px; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    @keyframes rise { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .cursor { animation: none; }
-      .c-line { animation: none !important; opacity: 1 !important; }
-    }
-    section { padding: 58px 0; border-top: 1px solid var(--line); }
-    .sec-head { margin-bottom: 28px; }
-    .sec-eyebrow { font: 500 12px var(--mono); letter-spacing: .18em; color: var(--signal); text-transform: uppercase; }
-    h2 { font: 600 clamp(22px, 3.4vw, 32px) var(--display); margin: 8px 0 6px; }
-    .sec-sub { color: var(--muted); max-width: 640px; margin: 0; }
-    .platforms { display: flex; flex-wrap: wrap; gap: 10px; }
-    .plat {
-      padding: 10px 16px; border: 1px solid var(--line); border-radius: 6px;
-      background: var(--panel); font: 600 14px var(--display); color: var(--paper);
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .plat::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); transform: rotate(45deg); }
-    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-    .card {
-      border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
-      padding: 18px; display: flex; flex-direction: column; gap: 8px;
-      transition: border-color .15s, transform .15s;
-    }
-    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .card .plat-name { font: 600 17px var(--display); color: var(--paper); }
-    .card .plat-desc { font: 400 13px var(--body); color: var(--muted); }
-    .card a.dl { overflow-wrap: anywhere; margin-top: auto; font: 600 13px var(--mono); color: var(--accent); }
-    .aux-links { margin-top: 18px; display: flex; gap: 18px; flex-wrap: wrap; font: 500 14px var(--mono); }
-    .release-status { margin-top: 12px; color: var(--muted); font: 400 12px/1.6 var(--mono); }
-    .release-status.ok { color: var(--ok); }
-    .ai-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-    .ai-card { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 24px; }
-    .ai-card h3 { flex-wrap: wrap; font: 600 19px var(--display); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
-    .tag { font: 500 11px var(--mono); letter-spacing: .08em; color: var(--signal); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; }
-    .ai-card p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
-    .ai-quick { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 18px; margin-bottom: 18px; }
-    .ai-quick .tag { margin-bottom: 12px; display: inline-block; }
-    .ai-quick p { overflow-wrap: anywhere; color: var(--muted); font-size: 14px; margin: 4px 0 0; }
-    .copy-wrap { position: relative; }
-    .copy-btn {
-      position: absolute; top: 8px; right: 8px;
-      font: 500 11px var(--mono); letter-spacing: .05em;
-      color: var(--muted); background: var(--panel); border: 1px solid var(--line);
-      border-radius: 4px; padding: 3px 9px; cursor: pointer; opacity: .9;
-    }
-    .copy-btn:hover { color: var(--paper); border-color: var(--accent); }
-    .copy-btn.done { color: var(--ok); border-color: var(--ok); }
-    .mcp-note { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
-    pre {
-      margin: 0 0 14px; padding: 14px 16px; border-radius: 6px;
-      background: var(--panel-2); border: 1px solid var(--line);
-      font: 400 13px/1.7 var(--mono); overflow-x: auto; color: var(--paper);
-    }
-    .copy-wrap pre { padding-right: 64px; }
-    pre .cm { color: var(--muted); }
-    .links { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-    .link-card { overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 20px; }
-    .link-card h3 { font: 600 17px var(--display); margin: 0 0 6px; }
-    .link-card p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
-    .link-card a { font: 500 14px var(--mono); }
-    footer { padding: 34px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-    .foot { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; }
-    @media (max-width: 640px) {
-      .hero { padding-top: 64px; }
-      .eyebrow { letter-spacing: .06em; flex-wrap: wrap; }
-      .nav-links { gap: 6px 12px; font-size: 13px; }
-    }
-  </style>
+  <link rel="stylesheet" href="/home.css">
 </head>
-<body>
-  <div class="backdrop" aria-hidden="true"></div>
-  <nav>
-    <div class="wrap nav">
+<body id="top">
+  <nav class="wrap">
       <a class="brand" href="#top" aria-label="EVEngine 首页">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14L16 30 4 23V9z" fill="none" stroke="#FFC857" stroke-width="2"/><path d="M16 9 22 12.5v7L16 23l-6-3.5v-7z" fill="#59D8FF"/></svg>
         EVEngine
       </a>
-      <div class="nav-links">
-        <a href="/en/" lang="en" hreflang="en" aria-label="Switch to English">English</a>
-        <a href="/playground/">Playground</a>
-        <a href="#download">下载 SDK</a>
-        <a href="#ai">AI 接入</a>
-        <a href="https://evengine.github.io/EVEngine/" target="_blank" rel="noopener">文档</a>
-        <a href="https://evengine.github.io/Blog/" target="_blank" rel="noopener">Blog</a>
-        <a href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">GitHub</a>
-      </div>
+    <div class="nav-links">
+      <a href="/EVEngine/">文档</a>
+      <a href="/Blog/" class="blog">博客</a>
+      <a href="https://github.com/EVEngine/EVEngine">GitHub</a>
+      <a href="/en/" lang="en" hreflang="en" aria-label="Switch to English">English</a>
     </div>
   </nav>
-  <header class="hero wrap" id="top">
-    <div class="eyebrow">EVEngine · <span data-release-version>v0.7.2</span> · EveScript</div>
-    <h1>
-      <span class="zh">把引擎交给 AI，<br>把游戏留给自己。</span>
-      <span class="en">用兼容 Squirrel 的 EveScript 开发 2D、第三人称 3D 和 HD-2D 游戏。在线选择示例，修改脚本后按 Ctrl + Enter，立即查看效果。</span>
-    </h1>
-    <div class="hero-actions">
-      <a class="btn signal" href="/playground/">▶ Online Playground</a>
-      <a class="btn" href="#download">下载 SDK</a>
-      <a class="btn" href="#ai">AI 一键接入</a>
-      <a class="btn" href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
-    <p class="sec-sub" style="margin-top:14px">在线体验需要支持 WebGPU 的浏览器，首次预览下载约 4.4 MiB 的 WASM，首次编辑或调用扩展功能时再下载约 12.7 MiB。</p>
-    <div class="console" aria-label="运行 EVEngine 示例的终端输出">
-      <div class="console-bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="console-title">eve — examples/basic</span>
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <a class="release" data-release-page href="https://github.com/EVEngine/EVEngine/releases/tag/v0.7.2">v0.7.2 · 更新日志 ↗</a>
+        <h1>EVEngine</h1>
+        <p class="intro">用 EveScript 开发跨平台游戏，<br>支持 2D、3D 和 HD‑2D。</p>
+        <div class="actions">
+          <a class="btn signal" href="/playground/">
+            <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path d="M1 1 12 7 1 13Z" fill="currentColor"/></svg>
+            Online Playground
+          </a>
+          <a class="btn" href="#download">下载 SDK</a>
+          <a class="btn" href="#ai">接入 AI 工具</a>
+        </div>
       </div>
-      <div class="console-body">
-        <span class="c-line"><span class="c-prompt">$</span> eve run examples/basic</span>
-        <span class="c-line"><span class="c-ok">[system]</span> <span class="c-dim">platform=win32&nbsp; renderer=vulkan&nbsp; script=EveScript&nbsp; hotreload=on</span></span>
-        <span class="c-line"><span class="c-ok">[startup]</span> <span class="c-dim">graphics ready</span></span>
-        <span class="c-line"><span class="c-ok">[scene]</span> <span class="c-dim">tilemap + box2d + particles ready</span></span>
-        <span class="c-line"><span class="c-frame">[frame]</span> <span class="c-dim">fps=60&nbsp; draw_calls=42&nbsp; frame=</span><span class="c-frame" id="frameCounter">000000</span><span class="cursor" aria-hidden="true"></span></span>
+      <img src="/engine.svg" alt="" width="520" style="aspect-ratio:520/446">
+    </header>
+    <details id="download">
+      <summary>下载 SDK <small>桌面、移动端与 Web</small></summary>
+      <div class="panel">
+        <div class="cards">
+          <div class="platform">
+            <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h8v7H3zM14 4h7v7h-7zM3 14h8v7H3zM14 14h7v7h-7z"/></svg>Windows</strong>
+            <a data-release-asset="win32" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-win32-v0.7.2.zip" aria-label="下载 SDK Windows x64">x64 ↓</a>
+            <a data-release-asset="win32-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-win32-arm64-v0.7.2.zip" aria-label="下载 SDK Windows ARM64">ARM64 ↓</a>
+          </div>
+          <div class="platform">
+            <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2M6 8l4 4-4 4m7 0h5"/></svg>Linux</strong>
+            <a data-release-asset="linux" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-linux-v0.7.2.zip" aria-label="下载 SDK Linux x86_64">x86_64 ↓</a>
+            <a data-release-asset="linux-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-linux-arm64-v0.7.2.zip" aria-label="下载 SDK Linux ARM64">ARM64 ↓</a>
+          </div>
+          <div class="platform">
+            <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v12H4zM2 19h20"/></svg>macOS</strong>
+            <a data-release-asset="macosx-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-macosx-arm64-v0.7.2.zip" aria-label="下载 SDK macOS Apple Silicon">Apple Silicon ↓</a>
+            <a data-release-asset="macosx-x86_64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-macosx-x86_64-v0.7.2.zip" aria-label="下载 SDK macOS Intel">Intel ↓</a>
+          </div>
+          <div class="platform">
+            <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0zM7 6 5 3m12 3 2-3M9 9h.1M15 9h.1M5 16v2h14v-2M9 18v3m6-3v3"/></svg>Android</strong>
+            <a data-release-asset="android" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-android-v0.7.2.zip" aria-label="下载 SDK Android ARM64">ARM64 ↓</a>
+          </div>
+          <div class="platform">
+            <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M11 18h2"/></svg>iOS</strong>
+            <a data-release-asset="ios" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-ios-v0.7.2.zip" aria-label="下载 SDK iOS ARM64">ARM64 ↓</a>
+          </div>
+          <div class="platform">
+            <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg>WebGPU</strong>
+            <a data-release-asset="webgpu" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-webgpu-v0.7.2.zip" aria-label="下载 SDK WebGPU WASM">WASM ↓</a>
+          </div>
+        </div>
+        <div class="aux-links">
+          <a data-release-checksums href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/SHA256SUMS">SHA256SUMS</a>
+          <a href="https://github.com/EVEngine/EVEngine/releases">历史版本 ↗</a>
+        </div>
+        <p id="releaseStatus" class="release-status" role="status">正在检查最新版本…</p>
       </div>
-    </div>
-  </header>
-  <section class="wrap">
-    <div class="sec-eyebrow">Release · v0.7.2</div>
-    <h2>从材质到角色动画</h2>
-    <p class="sec-sub">用三层遮罩组合 PBR 材质，通过 IK 和 Control Rig 调整角色动作。新版本还加入了触摸手势、屏幕控件和可玩的 Afterstorm 冒险示例。</p>
-    <div class="aux-links"><a href="https://github.com/EVEngine/EVEngine/releases/tag/v0.7.2">查看更新与迁移说明 ↗</a></div>
-  </section>
-  <section class="wrap">
-    <div class="sec-head">
-      <div class="sec-eyebrow">Platforms</div>
-      <h2>一套引擎，六块屏幕</h2>
-      <p class="sec-sub">原生端使用 Vulkan，浏览器端使用 WebGPU 与 WebAssembly。</p>
-    </div>
-    <div class="platforms">
-      <span class="plat">Windows</span>
-      <span class="plat">Linux</span>
-      <span class="plat">macOS</span>
-      <span class="plat">Android</span>
-      <span class="plat">iOS</span>
-      <span class="plat">WebGPU / WASM</span>
-    </div>
-  </section>
-  <section class="wrap" id="download">
-    <div class="sec-head">
-      <div class="sec-eyebrow">Download</div>
-      <h2>下载 SDK</h2>
-      <p class="sec-sub">按操作系统与处理器架构选择预编译 SDK，解压即可使用。当前版本 <span data-release-version>v0.7.2</span> 正式版。</p>
-    </div>
-    <div class="grid">
-      <div class="card"><span class="plat-name">Windows</span><span class="plat-desc">x64</span><a class="dl" data-release-asset="win32" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-win32-v0.7.2.zip">下载 eve-sdk-win32-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">Windows</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="win32-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-win32-arm64-v0.7.2.zip">下载 eve-sdk-win32-arm64-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">Linux</span><span class="plat-desc">x86_64</span><a class="dl" data-release-asset="linux" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-linux-v0.7.2.zip">下载 eve-sdk-linux-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">Linux</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="linux-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-linux-arm64-v0.7.2.zip">下载 eve-sdk-linux-arm64-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">macOS</span><span class="plat-desc">Apple Silicon</span><a class="dl" data-release-asset="macosx-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-macosx-arm64-v0.7.2.zip">下载 eve-sdk-macosx-arm64-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">macOS</span><span class="plat-desc">Intel</span><a class="dl" data-release-asset="macosx-x86_64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-macosx-x86_64-v0.7.2.zip">下载 eve-sdk-macosx-x86_64-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">Android</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="android" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-android-v0.7.2.zip">下载 eve-sdk-android-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">iOS</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="ios" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-ios-v0.7.2.zip">下载 eve-sdk-ios-v0.7.2.zip</a></div>
-      <div class="card"><span class="plat-name">WebGPU</span><span class="plat-desc">WASM · Online Playground</span><a class="dl" data-release-asset="webgpu" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-webgpu-v0.7.2.zip">下载 eve-sdk-webgpu-v0.7.2.zip</a></div>
-    </div>
-    <div class="aux-links">
-      <a data-release-checksums href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/SHA256SUMS">SHA256SUMS</a>
-      <a data-release-page href="https://github.com/EVEngine/EVEngine/releases/tag/v0.7.2" target="_blank" rel="noopener">Release v0.7.2 ↗</a>
-      <a href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">源码仓库 ↗</a>
-    </div>
-    <p class="release-status" id="releaseStatus" role="status" aria-live="polite">正在检查 GitHub 上的最新正式版本；当前提供 v0.7.2 作为回退。</p>
-  </section>
-  <section class="wrap" id="ai">
-    <div class="sec-head">
-      <div class="sec-eyebrow">AI-native</div>
-      <h2>一键接入你的 AI 工具</h2>
-      <p class="sec-sub">浏览器不能直接操作你的终端，所以给两种一键方式：Cursor 有官方的 Add to Cursor 真跳转；Codex / Claude 用一条命令装好。装完 skill + MCP，AI 就能直接帮你写脚本、运行、调试、打包游戏。</p>
-    </div>
-    <div class="ai-quick">
-      <span class="tag">一条命令装全家桶</span>
-      <div class="copy-wrap">
-        <pre><span class="cm"># macOS / Linux / Git Bash（工具：codex | cursor | claude）</span>
-curl -fsSL https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.sh | bash -s codex
-
-<span class="cm"># Windows PowerShell（默认装给 Codex）</span>
-irm https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.ps1 | iex</pre>
-        <button class="copy-btn" type="button">复制</button>
-      </div>
-      <p>脚本自动把 skill 放进对应工具的全局目录；检测到 <code>eve</code> 在 PATH 时，顺带注册 MCP。
-        Windows PowerShell 换工具：<code>iex ((irm https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.ps1) + ' -Tool cursor')</code>。</p>
-    </div>
-    <div class="ai-grid">
-      <div class="ai-card">
-        <h3>Codex <span class="tag">skill + MCP</span></h3>
+    </details>
+    <details id="ai">
+      <summary>接入 AI 工具 <small>Codex · Cursor · Claude Code</small></summary>
+      <div class="panel">
+        <div class="cards">
+          <article class="tool">
+            <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6m7 0M14 3l-4 18"/></svg>Codex</h3>
+            <div class="setup">
+              <div class="copy-wrap">
+                <strong>macOS / Linux / Git Bash</strong>
+                <pre>curl -fsSL https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.sh | bash -s codex</pre>
+                <button class="copy-btn" type="button">复制</button>
+              </div>
+              <div class="copy-wrap">
+                <strong>Windows PowerShell</strong>
+                <pre>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.ps1))) -Tool codex</pre>
+                <button class="copy-btn" type="button">复制</button>
+              </div>
+              <details>
+                <summary>手动配置</summary>
         <p>装上 skill 后，Codex 自动知道怎么用 <code>eve</code>：定位 SDK、建工程、改脚本、运行、打包。</p>
         <div class="copy-wrap">
           <pre><span class="cm"># 1) 装 skill（用户级，所有项目可用）</span>
@@ -305,9 +113,24 @@ codex mcp add evengine -- eve mcp</pre>
           <button class="copy-btn" type="button">复制</button>
         </div>
         <p>也可写进 <code>~/.codex/config.toml</code>：<code>[mcp_servers.evengine]</code> + <code>command = "eve"</code>、<code>args = ["mcp"]</code>。需要指定游戏目录时加 <code>--root &lt;dir&gt;</code>。</p>
-      </div>
-      <div class="ai-card">
-        <h3>Cursor <span class="tag">skill + MCP</span></h3>
+              </details>
+            </div>
+          </article>
+          <article class="tool">
+            <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l17 7-7 3-3 7zM13 13l7 7"/></svg>Cursor</h3>
+            <div class="setup">
+              <div class="copy-wrap">
+                <strong>macOS / Linux / Git Bash</strong>
+                <pre>curl -fsSL https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.sh | bash -s cursor</pre>
+                <button class="copy-btn" type="button">复制</button>
+              </div>
+              <div class="copy-wrap">
+                <strong>Windows PowerShell</strong>
+                <pre>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.ps1))) -Tool cursor</pre>
+                <button class="copy-btn" type="button">复制</button>
+              </div>
+              <details>
+                <summary>手动配置</summary>
         <p>Cursor 会自动加载 <code>.agents/skills</code>、<code>.cursor/skills</code> 及对应全局目录，装一次全项目可用。</p>
         <a class="btn signal" style="margin-bottom:14px" href="https://cursor.com/install-mcp?name=evengine&config=eyJjb21tYW5kIjoiZXZlIiwiYXJncyI6WyJtY3AiXX0%3D" target="_blank" rel="noopener">Add to Cursor · 点一下装 MCP ↗</a>
         <div class="copy-wrap">
@@ -324,9 +147,24 @@ curl -fsSL https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/sk
           <button class="copy-btn" type="button">复制</button>
         </div>
         <p>也可以放进游戏仓库的 <code>.cursor/skills/evengine/</code>，随仓库共享给整个团队。MCP 默认以打开的项目目录为游戏根目录。</p>
-      </div>
-      <div class="ai-card">
-        <h3>Claude Code <span class="tag">skill + MCP</span></h3>
+              </details>
+            </div>
+          </article>
+          <article class="tool">
+            <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 16l18-8M3 8l18 8M8 21l8-18"/></svg>Claude Code</h3>
+            <div class="setup">
+              <div class="copy-wrap">
+                <strong>macOS / Linux / Git Bash</strong>
+                <pre>curl -fsSL https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.sh | bash -s claude</pre>
+                <button class="copy-btn" type="button">复制</button>
+              </div>
+              <div class="copy-wrap">
+                <strong>Windows PowerShell</strong>
+                <pre>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/EVEngine/EVEngine.github.io/main/scripts/install-skill.ps1))) -Tool claude</pre>
+                <button class="copy-btn" type="button">复制</button>
+              </div>
+              <details>
+                <summary>手动配置</summary>
         <p>Claude 遵循 Agent Skills 开放标准，同一个 SKILL.md 直接用；个人级或项目级都行。</p>
         <div class="copy-wrap">
           <pre><span class="cm"># 1) 装 skill（个人级）</span>
@@ -339,35 +177,38 @@ claude mcp add evengine -- eve mcp</pre>
           <button class="copy-btn" type="button">复制</button>
         </div>
         <p>或写进项目 <code>.claude/skills/</code> 与 <code>.mcp.json</code>，随仓库共享。</p>
-      </div>
-    </div>
-    <p class="mcp-note">注：<code>eve mcp</code> 是供 AI 工具链调用的 MCP 服务，本身不含大模型，单独运行没有意义；它由上面的工具通过 MCP 配置自动拉起，无需手动启动。</p>
+              </details>
+            </div>
+          </article>
+        </div>
+    <p class="mcp-note">安装脚本会添加 EVEngine Skill。如果已将 <code>eve</code> 加入 PATH，还会自动配置 MCP。</p>
     <div class="aux-links">
       <a href="https://github.com/EVEngine/EVEngine.github.io/tree/main/skills/evengine" target="_blank" rel="noopener">下载 evengine skill ↗</a>
       <a href="https://github.com/EVEngine/EVEngine/tree/main/tools/eve-mcp" target="_blank" rel="noopener">eve-mcp 源码 ↗</a>
     </div>
-  </section>
-  <section class="wrap">
-    <div class="sec-head">
-      <div class="sec-eyebrow">Learn</div>
-      <h2>文档与仓库</h2>
-    </div>
-    <div class="links">
-      <div class="link-card"><h3>在线文档</h3><p>API 参考 + 用户手册 + 模块速查，持续构建于 GitHub Pages。</p><a href="https://evengine.github.io/EVEngine/" target="_blank" rel="noopener">evengine.github.io/EVEngine/ ↗</a></div>
-      <div class="link-card"><h3>开发博客</h3><p>开发日志与版本故事：每个里程碑背后的设计与取舍，Markdown 自动生成。</p><a href="https://evengine.github.io/Blog/" target="_blank" rel="noopener">evengine.github.io/Blog/ ↗</a></div>
-      <div class="link-card"><h3>源码仓库</h3><p>开发与发布都在这里：示例、测试、Issue 与 Release。</p><a href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">github.com/EVEngine/EVEngine ↗</a></div>
-      <div class="link-card"><h3>快速开始</h3><p>下载 SDK、装 skill，从零到看到画面不到五分钟。</p><a href="#download">下载 SDK 开始 ↗</a></div>
-    </div>
-  </section>
-  <footer>
-    <div class="wrap foot">
-      <span>EVEngine © 2026 · 开源与商业双许可（见仓库 LICENSE-OPENSOURCE / LICENSE-COMMERCIAL）</span>
-      <a href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://evengine.github.io/Blog/" target="_blank" rel="noopener">Blog</a>
-      <a href="https://evengine.github.io/EVEngine/" target="_blank" rel="noopener">Docs</a>
-    </div>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap">
+    <span>© 2026 EVEngine</span>
+    <a href="/Blog/">开发博客</a>
+    <a href="https://github.com/EVEngine/EVEngine/blob/main/LICENSE">许可协议</a>
   </footer>
   <script>
+    function openSection() {
+      if (location.hash !== "#download" && location.hash !== "#ai") return;
+      const panel = document.getElementById(location.hash.slice(1));
+      panel.open = true;
+      panel.scrollIntoView();
+    }
+    window.addEventListener("hashchange", openSection);
+    document.querySelectorAll('.actions a[href^="#"]').forEach(function (link) {
+      link.addEventListener("click", function () {
+        document.querySelector(link.hash).open = true;
+      });
+    });
+    openSection();
+
     (function () {
       var api = "https://api.github.com/repos/EVEngine/EVEngine/releases/latest";
       var status = document.getElementById("releaseStatus");
@@ -409,14 +250,10 @@ claude mcp add evengine -- eve mcp</pre>
         });
         if (!byName.SHA256SUMS) throw new Error("Missing release asset SHA256SUMS");
 
-        document.querySelectorAll("[data-release-version]").forEach(function (el) {
-          el.textContent = tag;
-        });
         document.querySelectorAll("[data-release-asset]").forEach(function (link) {
           var asset = resolved[link.getAttribute("data-release-asset")];
           if (!asset) return;
           link.href = asset.url;
-          link.textContent = "下载 " + asset.name;
         });
 
         var checksums = document.querySelector("[data-release-checksums]");
@@ -424,7 +261,7 @@ claude mcp add evengine -- eve mcp</pre>
         var page = document.querySelector("[data-release-page]");
         if (page && isTrustedDownload(release.html_url)) {
           page.href = release.html_url;
-          page.textContent = "Release " + tag + " ↗";
+          page.textContent = tag + " · 更新日志 ↗";
         }
         if (status) {
           status.textContent = "已自动同步 GitHub Latest Release：" + tag;
@@ -433,17 +270,6 @@ claude mcp add evengine -- eve mcp</pre>
       }).catch(function () {
         if (status) status.textContent = "暂时无法读取 GitHub Latest Release，继续提供 v0.7.2 正式版下载。";
       });
-    })();
-
-    (function () {
-      var n = 0;
-      var el = document.getElementById("frameCounter");
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce || !el) return;
-      setInterval(function () {
-        n += 60;
-        el.textContent = String(n).padStart(6, "0");
-      }, 1000);
     })();
 
     (function () {
