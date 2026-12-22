@@ -51,7 +51,7 @@ Cursor 写 `.cursor/mcp.json`，Claude 用 `claude mcp add evengine -- eve mcp -
 
 运行时固定为 [v0.7.2](https://github.com/EVEngine/EVEngine/releases/tag/v0.7.2)，
 独立于首页动态下载链接。默认场景加载 core 和 dispatch 两个 gzip 包（合计 4.39 MiB）。
-运行脚本、重置、截图或 REPL 时才下载 extra（12.66 MiB）。恢复已保存的脚本时直接
+首次编辑、切换示例或调用扩展功能时，独立 Worker 会在后台加载 extra（12.66 MiB）。恢复已保存的脚本时直接
 加载 core 和 extra。文件名含内容摘要，浏览器支持 Cache Storage 时缓存压缩包。
 加载后通过 DecompressionStream 和 WebAssembly.compileStreaming 解压编译。
 这组数据不含 HTML、JS 和示例资源。完整运行仍需要 WebGPU SDK 的内存。

@@ -8,7 +8,9 @@ self.installWorkerAPI = function (primary, api) {
     return;
   }
   function install() {
-    if (Atomics.load(api.ready, 0) !== 1) throw Error('API not ready');
+    if (Atomics.compareExchange(api.ready, 0, 0, 2) === 0) Atomics.notify(api.ready, 0);
+    if (Atomics.wait(api.ready, 0, 2, 90000) === 'timed-out' ||
+        Atomics.load(api.ready, 0) !== 1) throw Error('API download failed');
     const module = new WebAssembly.Module(new Uint8Array(api.bytes));
     new WebAssembly.Instance(module, imports);
   }

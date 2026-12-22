@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <link rel="preload" href="eve.js" as="script">
+  <link rel="preload" href="parts.js" as="script">
+  <link rel="preload" href="runtime.js" as="script">
   <title>EVEngine — WebGPU Playground</title>
   <style>
     :root { color-scheme: dark; }
@@ -29,6 +32,7 @@
 
     /* Toolbar */
     #toolbar {
+      flex-wrap: wrap;
       flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
       padding: 8px 12px; background: #171923; border-bottom: 1px solid #262a38;
     }
@@ -160,12 +164,13 @@
       <button id="btnShot" class="btn" disabled title="保存当前帧为 PNG 并预览">截图</button>
       <button id="btnApply" class="btn primary" disabled title="写入 main.nut 并软热重载（状态保留在 __pg）">应用 Ctrl+Enter</button>
       <button id="btnRestart" class="btn danger" disabled title="清空 __pg 状态表并重建场景">重置状态</button>
+      <span id="apiStatus" role="status" style="font-size:12px;color:#8dcfff"></span>
       <span id="saveState"></span>
     </header>
 
     <div id="main">
       <section id="editorPane">
-        <div class="paneTitle"><b>main.nut</b><span class="hint">编辑 Squirrel 脚本 — Ctrl+Enter 热更新，状态保留在 __pg</span></div>
+        <div class="paneTitle"><b>main.nut</b><span class="hint">Ctrl+Enter 或 Ctrl+S 热更新，保留 __pg 状态</span></div>
         <div id="editor">
           <pre id="hl" aria-hidden="true"></pre>
           <textarea id="code" wrap="off" spellcheck="false" autocomplete="off"
@@ -280,9 +285,9 @@
           ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(en);
           ta.selectionStart = ta.selectionEnd = s + 4;
           syncEditor();
-        } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        } else if ((e.key === 'Enter' || e.key.toLowerCase() === 's') && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
-          applyNow();
+          if (!e.repeat) applyNow();
         }
       });
       syncEditor();
@@ -392,8 +397,23 @@
       // __pg); edits to the same script keep hot-reload state.
       var appliedDemoPath = null;
       var pendingDemoPath = null;
+      let queued = false;
+      let applying = false;
       async function applyNow() {
-        if (!engineReady) return;
+        if (!engineReady || applying) {
+          queued = true;
+          setSave('已排队，将应用最新代码');
+          warmAPI();
+          return;
+        }
+        applying = true;
+        try { await applyEdits(); }
+        finally {
+          applying = false;
+          if (queued) { queued = false; applyNow(); }
+        }
+      }
+      async function applyEdits() {
         if (!await ensureAPI()) return;
         var isSwitch = pendingDemoPath && pendingDemoPath !== appliedDemoPath;
         if (isSwitch) {
@@ -496,6 +516,7 @@
       $('exampleSel').addEventListener('change', function () {
         var src = pgRead(this.value);
         if (src === '') { pgLog('err', '[playground] 无法读取 ' + this.value); return; }
+        warmAPI();
         pendingDemoPath = this.value;
         ta.value = src;
         syncEditor();
@@ -529,6 +550,11 @@
         }
         fillExamples();
         pgLog('sys', '[playground] 引擎就绪。编辑脚本后按 Ctrl+Enter 热更新（状态保留在 __pg），或点“重置状态”重建场景。');
+        if (queued) {
+          queued = false;
+          applyNow();
+          return;
+        }
         // 会话恢复：如果本地保存的脚本和当前 main.nut 不同，自动应用
         try { saved = localStorage.getItem(PG_KEY); } catch (e) { saved = null; }
         if (saved != null && saved !== '' && saved !== pgRead('main.nut')) {
@@ -659,6 +685,7 @@
     #loading.failed .spinner {display:none}
   </style>
   <script src="parts.js"></script>
+  <script src="compile.js"></script>
   <script src="runtime.js"></script>
   <script async src="eve.js"></script>
 </body>

@@ -13,15 +13,14 @@ a {color:#59d8ff} h1 {color:#ffc857}
 <script>
 async function start() {
   const status = document.querySelector('[role=status]');
-  if (!navigator.gpu || !await navigator.gpu.requestAdapter()) {
+  const isolate = crossOriginIsolated ? Promise.resolve() :
+    navigator.serviceWorker.register('./isolation.js').then(() => navigator.serviceWorker.ready);
+  const [adapter] = await Promise.all([navigator.gpu?.requestAdapter(), isolate]);
+  if (!adapter) {
     status.textContent = '当前设备无法使用 WebGPU。请启用硬件加速并使用支持 WebGPU 的浏览器。 / No WebGPU adapter available. Enable hardware acceleration in a WebGPU browser.';
     return;
   }
-  if (!crossOriginIsolated) {
-    await navigator.serviceWorker.register('./isolation.js');
-    await navigator.serviceWorker.ready;
-  }
-  location.replace('./eve.html');
+  location.replace('./eve.html' + location.search);
 }
 start().catch(() => {
   document.querySelector('[role=status]').textContent = '启动失败。请使用 HTTPS 并允许 Service Worker，然后刷新。 / Use HTTPS, allow service workers and reload.';
