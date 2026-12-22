@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Playground · EVEngine</title>
+<style>
+body {background:#0d0e13;color:#eee;font:17px/1.6 system-ui;margin:15vh auto;padding:24px;max-width:560px}
+a {color:#59d8ff} h1 {color:#ffc857}
+</style>
+<h1>Online Playground</h1>
+<p role="status">正在启动 WebGPU… / Starting WebGPU…</p>
+<a href="/">EVEngine</a> · <a href="../#download">下载 SDK / Download SDK</a>
+<script>
+async function start() {
+  const status = document.querySelector('[role=status]');
+  if (!navigator.gpu || !await navigator.gpu.requestAdapter()) {
+    status.textContent = '当前设备无法使用 WebGPU。请启用硬件加速并使用支持 WebGPU 的浏览器。 / No WebGPU adapter available. Enable hardware acceleration in a WebGPU browser.';
+    return;
+  }
+  if (!crossOriginIsolated) {
+    await navigator.serviceWorker.register('./isolation.js');
+    await navigator.serviceWorker.ready;
+  }
+  location.replace('./eve.html');
+}
+start().catch(() => {
+  document.querySelector('[role=status]').textContent = '启动失败。请使用 HTTPS 并允许 Service Worker，然后刷新。 / Use HTTPS, allow service workers and reload.';
+});
+</script>
+</html>

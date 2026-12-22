@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EVEngine — Let AI handle the engine. Focus on your game.</title>
-  <meta name="description" content="EVEngine is a lightweight, script-driven, cross-platform game engine powered by Squirrel and Vulkan. Build for Windows, Linux, macOS, Android, iOS, and the web. Download the SDK and connect Codex, Cursor, or Claude Code with an Agent Skill and MCP.">
+  <meta name="description" content="EVEngine is a lightweight, script-driven, cross-platform game engine powered by EveScript and Vulkan. Build for Windows, Linux, macOS, Android, iOS, and the web. Download the SDK and connect Codex, Cursor, or Claude Code with an Agent Skill and MCP.">
   <meta property="og:title" content="EVEngine — Let AI handle the engine. Focus on your game.">
-  <meta property="og:description" content="Lightweight game engine · Squirrel scripting · Vulkan rendering · Cross-platform · AI integration">
+  <meta property="og:description" content="Lightweight game engine · EveScript scripting · Vulkan rendering · Cross-platform · AI integration">
   <link rel="alternate" hreflang="zh-CN" href="https://evengine.github.io/">
   <link rel="alternate" hreflang="en" href="https://evengine.github.io/en/">
   <meta property="og:type" content="website">
@@ -128,7 +128,7 @@
       display: inline-flex; align-items: center; gap: 8px;
     }
     .plat::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); transform: rotate(45deg); }
-    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
     .card {
       border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
       padding: 18px; display: flex; flex-direction: column; gap: 8px;
@@ -137,18 +137,18 @@
     .card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .card .plat-name { font: 600 17px var(--display); color: var(--paper); }
     .card .plat-desc { font: 400 13px var(--body); color: var(--muted); }
-    .card a.dl { margin-top: auto; font: 600 13px var(--mono); color: var(--accent); }
+    .card a.dl { overflow-wrap: anywhere; margin-top: auto; font: 600 13px var(--mono); color: var(--accent); }
     .aux-links { margin-top: 18px; display: flex; gap: 18px; flex-wrap: wrap; font: 500 14px var(--mono); }
     .release-status { margin-top: 12px; color: var(--muted); font: 400 12px/1.6 var(--mono); }
     .release-status.ok { color: var(--ok); }
-    .ai-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-    .ai-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 24px; }
-    .ai-card h3 { font: 600 19px var(--display); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+    .ai-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+    .ai-card { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 24px; }
+    .ai-card h3 { flex-wrap: wrap; font: 600 19px var(--display); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
     .tag { font: 500 11px var(--mono); letter-spacing: .08em; color: var(--signal); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; }
     .ai-card p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
     .ai-quick { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 18px; margin-bottom: 18px; }
     .ai-quick .tag { margin-bottom: 12px; display: inline-block; }
-    .ai-quick p { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+    .ai-quick p { overflow-wrap: anywhere; color: var(--muted); font-size: 14px; margin: 4px 0 0; }
     .copy-wrap { position: relative; }
     .copy-btn {
       position: absolute; top: 8px; right: 8px;
@@ -167,7 +167,7 @@
     .copy-wrap pre { padding-right: 64px; }
     pre .cm { color: var(--muted); }
     .links { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-    .link-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 20px; }
+    .link-card { overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 20px; }
     .link-card h3 { font: 600 17px var(--display); margin: 0 0 6px; }
     .link-card p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
     .link-card a { font: 500 14px var(--mono); }
@@ -175,7 +175,8 @@
     .foot { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; }
     @media (max-width: 640px) {
       .hero { padding-top: 64px; }
-      .nav-links { gap: 12px; font-size: 13px; }
+      .eyebrow { letter-spacing: .06em; flex-wrap: wrap; }
+      .nav-links { gap: 6px 12px; font-size: 13px; }
     }
   </style>
 </head>
@@ -189,6 +190,7 @@
       </a>
       <div class="nav-links">
         <a href="/" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese">中文</a>
+        <a href="/playground/">Playground</a>
         <a href="#download">Download SDK</a>
         <a href="#ai">AI setup</a>
         <a href="https://evengine.github.io/EVEngine/" target="_blank" rel="noopener">Docs</a>
@@ -198,16 +200,18 @@
     </div>
   </nav>
   <header class="hero wrap" id="top">
-    <div class="eyebrow">EVEngine · <span data-release-version>v0.5.0</span> · Vulkan · Squirrel</div>
+    <div class="eyebrow">EVEngine · <span data-release-version>v0.7.2</span> · EveScript</div>
     <h1>
       <span class="zh">Let AI handle the engine.<br>Focus on your game.</span>
-      <span class="en">A lightweight game engine with Squirrel scripting and Vulkan rendering. Download the SDK, connect your AI coding assistant, and start building.</span>
+      <span class="en">Build 2D, third-person 3D and HD-2D games with EveScript, a Squirrel-compatible language. Pick a demo, edit its script and press Ctrl + Enter to see your changes.</span>
     </h1>
     <div class="hero-actions">
-      <a class="btn signal" href="#download">Download SDK</a>
+      <a class="btn signal" href="/playground/">▶ Online Playground</a>
+      <a class="btn" href="#download">Download SDK</a>
       <a class="btn" href="#ai">Connect your AI</a>
       <a class="btn" href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
+    <p class="sec-sub" style="margin-top:14px">Requires WebGPU. The preview downloads 4.4 MiB of WASM. Running custom scripts loads another 12.7 MiB. The editor UI is in Chinese.</p>
     <div class="console" aria-label="Terminal output from an EVEngine example">
       <div class="console-bar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
@@ -215,18 +219,24 @@
       </div>
       <div class="console-body">
         <span class="c-line"><span class="c-prompt">$</span> eve run examples/basic</span>
-        <span class="c-line"><span class="c-ok">[system]</span> <span class="c-dim">platform=win32&nbsp; renderer=vulkan&nbsp; script=squirrel&nbsp; hotreload=on</span></span>
-        <span class="c-line"><span class="c-ok">[startup]</span> <span class="c-dim">graphics initWithWindow: 857.5 ms &nbsp;·&nbsp; modules: 56/56</span></span>
+        <span class="c-line"><span class="c-ok">[system]</span> <span class="c-dim">platform=win32&nbsp; renderer=vulkan&nbsp; script=EveScript&nbsp; hotreload=on</span></span>
+        <span class="c-line"><span class="c-ok">[startup]</span> <span class="c-dim">graphics ready</span></span>
         <span class="c-line"><span class="c-ok">[scene]</span> <span class="c-dim">tilemap + box2d + particles ready</span></span>
         <span class="c-line"><span class="c-frame">[frame]</span> <span class="c-dim">fps=60&nbsp; draw_calls=42&nbsp; frame=</span><span class="c-frame" id="frameCounter">000000</span><span class="cursor" aria-hidden="true"></span></span>
       </div>
     </div>
   </header>
   <section class="wrap">
+    <div class="sec-eyebrow">Release · v0.7.2</div>
+    <h2>Materials and character animation</h2>
+    <p class="sec-sub">Layer PBR materials with three masks and refine character motion with IK and Control Rig. Try touch gestures, on-screen controls and the playable Afterstorm adventure.</p>
+    <div class="aux-links"><a href="https://github.com/EVEngine/EVEngine/releases/tag/v0.7.2">Release notes and migration tips ↗</a></div>
+  </section>
+  <section class="wrap">
     <div class="sec-head">
       <div class="sec-eyebrow">Platforms</div>
       <h2>One engine. Six platforms.</h2>
-      <p class="sec-sub">A Vulkan rendering core and a Squirrel scripting layer. Use the same game code across desktop, mobile, and the browser.</p>
+      <p class="sec-sub">Native builds use Vulkan. Browser builds use WebGPU and WebAssembly.</p>
     </div>
     <div class="platforms">
       <span class="plat">Windows</span>
@@ -241,22 +251,25 @@
     <div class="sec-head">
       <div class="sec-eyebrow">Download</div>
       <h2>Download SDK</h2>
-      <p class="sec-sub">Download and extract the SDK for your platform—no engine build required. Each SDK includes the eve runtime, public headers, CMake plugin support (find_package + add_eve_plugin), and packaging templates. Stable release: <span data-release-version>v0.5.0</span>.</p>
+      <p class="sec-sub">Choose a prebuilt SDK for your platform and CPU architecture. Stable release <span data-release-version>v0.7.2</span>.</p>
     </div>
     <div class="grid">
-      <div class="card"><span class="plat-name">Windows</span><span class="plat-desc">x64 · eve.exe + runtime DLLs</span><a class="dl" data-release-asset="win32" href="https://github.com/EVEngine/EVEngine/releases/download/v0.5.0/eve-sdk-win32-v0.5.0.zip">Download eve-sdk-win32-v0.5.0.zip</a></div>
-      <div class="card"><span class="plat-name">Linux</span><span class="plat-desc">x86_64 · eve + dependencies</span><a class="dl" data-release-asset="linux" href="https://github.com/EVEngine/EVEngine/releases/download/v0.5.0/eve-sdk-linux-v0.5.0.zip">Download eve-sdk-linux-v0.5.0.zip</a></div>
-      <div class="card"><span class="plat-name">macOS</span><span class="plat-desc">Apple Silicon · eve + Vulkan loader</span><a class="dl" data-release-asset="macosx" href="https://github.com/EVEngine/EVEngine/releases/download/v0.5.0/eve-sdk-macosx-v0.5.0.zip">Download eve-sdk-macosx-v0.5.0.zip</a></div>
-      <div class="card"><span class="plat-name">Android</span><span class="plat-desc">arm64 · libmain.so + packaging templates</span><a class="dl" data-release-asset="android" href="https://github.com/EVEngine/EVEngine/releases/download/v0.5.0/eve-sdk-android-v0.5.0.zip">Download eve-sdk-android-v0.5.0.zip</a></div>
-      <div class="card"><span class="plat-name">iOS</span><span class="plat-desc">arm64 · eve.app + packaging templates</span><a class="dl" data-release-asset="ios" href="https://github.com/EVEngine/EVEngine/releases/download/v0.5.0/eve-sdk-ios-v0.5.0.zip">Download eve-sdk-ios-v0.5.0.zip</a></div>
-      <div class="card"><span class="plat-name">WebGPU</span><span class="plat-desc">Browser target · build from source</span><a class="dl" href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">Build from source ↗</a></div>
+      <div class="card"><span class="plat-name">Windows</span><span class="plat-desc">x64</span><a class="dl" data-release-asset="win32" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-win32-v0.7.2.zip">Download eve-sdk-win32-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">Windows</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="win32-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-win32-arm64-v0.7.2.zip">Download eve-sdk-win32-arm64-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">Linux</span><span class="plat-desc">x86_64</span><a class="dl" data-release-asset="linux" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-linux-v0.7.2.zip">Download eve-sdk-linux-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">Linux</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="linux-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-linux-arm64-v0.7.2.zip">Download eve-sdk-linux-arm64-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">macOS</span><span class="plat-desc">Apple Silicon</span><a class="dl" data-release-asset="macosx-arm64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-macosx-arm64-v0.7.2.zip">Download eve-sdk-macosx-arm64-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">macOS</span><span class="plat-desc">Intel</span><a class="dl" data-release-asset="macosx-x86_64" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-macosx-x86_64-v0.7.2.zip">Download eve-sdk-macosx-x86_64-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">Android</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="android" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-android-v0.7.2.zip">Download eve-sdk-android-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">iOS</span><span class="plat-desc">ARM64</span><a class="dl" data-release-asset="ios" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-ios-v0.7.2.zip">Download eve-sdk-ios-v0.7.2.zip</a></div>
+      <div class="card"><span class="plat-name">WebGPU</span><span class="plat-desc">WASM · Online Playground</span><a class="dl" data-release-asset="webgpu" href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/eve-sdk-webgpu-v0.7.2.zip">Download eve-sdk-webgpu-v0.7.2.zip</a></div>
     </div>
     <div class="aux-links">
-      <a data-release-checksums href="https://github.com/EVEngine/EVEngine/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a>
-      <a data-release-page href="https://github.com/EVEngine/EVEngine/releases/tag/v0.5.0" target="_blank" rel="noopener">Release v0.5.0 ↗</a>
+      <a data-release-checksums href="https://github.com/EVEngine/EVEngine/releases/download/v0.7.2/SHA256SUMS">SHA256SUMS</a>
+      <a data-release-page href="https://github.com/EVEngine/EVEngine/releases/tag/v0.7.2" target="_blank" rel="noopener">Release v0.7.2 ↗</a>
       <a href="https://github.com/EVEngine/EVEngine" target="_blank" rel="noopener">Source repository ↗</a>
     </div>
-    <p class="release-status" id="releaseStatus" role="status" aria-live="polite">Checking GitHub for the latest stable release. Showing v0.5.0 until the check completes.</p>
+    <p class="release-status" id="releaseStatus" role="status" aria-live="polite">Checking GitHub for the latest stable release. Showing v0.7.2 until the check completes.</p>
   </section>
   <section class="wrap" id="ai">
     <div class="sec-head">
@@ -358,7 +371,9 @@ claude mcp add evengine -- eve mcp</pre>
     (function () {
       var api = "https://api.github.com/repos/EVEngine/EVEngine/releases/latest";
       var status = document.getElementById("releaseStatus");
-      var expectedPlatforms = ["win32", "linux", "macosx", "android", "ios"];
+      var expectedPlatforms = Array.from(document.querySelectorAll("[data-release-asset]"), function (link) {
+        return link.dataset.releaseAsset;
+      });
 
       function isTrustedDownload(url) {
         try {
@@ -416,7 +431,7 @@ claude mcp add evengine -- eve mcp</pre>
           status.classList.add("ok");
         }
       }).catch(function () {
-        if (status) status.textContent = "Could not check the latest GitHub release. Downloads for stable release v0.5.0 are still available.";
+        if (status) status.textContent = "Could not check the latest GitHub release. Downloads for stable release v0.7.2 are still available.";
       });
     })();
 
